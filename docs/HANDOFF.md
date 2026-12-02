@@ -24,6 +24,53 @@ A gym in Spain runs on two old Windows programs. **GymGest / "Fitness Line 2004"
 
 186 unit tests pass in debug and release (175 in `crates/sparta`, 11 in `crates/sparta-core`).
 
+## Starting on a new computer at the gym
+
+The likely setup: Ross takes a laptop (or another reasonably new PC) to the gym, installs Claude Code there and asks it to clone this repository. If that is you, do this before anything else.
+
+### Check the machine you are on
+
+- **This is not the old gym computer.** The old one, running GymGest and CrossChex, is probably too old for Claude Code and stays as it is. Work on the newer machine.
+- It must reach the terminal. It should be on the same network as the turnstile, cabled or on the gym's Wi-Fi, or else the terminal's network cable can be plugged into this machine for the test. `ipconfig` shows the network you are on.
+- You need internet for installs, and the gym connection or a phone hotspot is fine.
+
+### Install what you need yourself
+
+Install the tools yourself, one at a time, and tell Ross what each one is for. Windows will show an administrator prompt (UAC) for some of them, and Ross has to click "Yes". Ask him to watch the screen.
+
+| Tool | Needed for | Install (winget; if an id is not found, use the official installer) |
+|---|---|---|
+| Git | cloning, commits | `winget install --id Git.Git -e` |
+| Rust (rustup, MSVC toolchain) | building `sparta.exe` | `winget install --id Rustlang.Rustup -e`, then `rustup default stable-x86_64-pc-windows-msvc` |
+| Visual Studio 2022 Build Tools (C++) | the MSVC linker | `winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` |
+| Strawberry Perl | building OpenSSL (under SQLCipher) | `winget install --id StrawberryPerl.StrawberryPerl -e` |
+| Node.js LTS (optional) | only the scout's `tools/*.js` | `winget install --id OpenJS.NodeJS.LTS -e` |
+
+Open a **new** PowerShell after installing, so that `PATH` is refreshed, and build from PowerShell, not Git Bash (see BUILD.md). The downloads add up to several GB, and the Build Tools take the longest. Then check with `cargo test`: all 186 tests should pass.
+
+Ross may prefer not to install the build tools on Martin's machine. In that case, do the investigation here (old data, terminal, Windows version) and leave the building to Ross at home. Ask him which he wants.
+
+### Ask the people for what only they can do
+
+Ask for each of these when you get to it, in plain words, one at a time:
+
+| What | Who | When |
+|---|---|---|
+| Click "Yes" on the Windows administrator prompts | Ross | while installing |
+| Copy the old program folders from the old computer to this one (USB stick or a shared folder): GymGest / Fitness Line, CrossChex, and `Borland Shared` if it exists. They go into `run/import/` | Ross | before the importer |
+| Tell you the old computer's Windows version: Start → type `winver`, plus *Settings → System → About* for 32/64-bit | Ross | early, it decides the build |
+| Read the terminal's IP, port and device number from CrossChex settings, then **close CrossChex** | Ross or Martin | before `--gate-test` |
+| Decide what to do with old unpaid months when importing, e.g. "everything before the switch-over month counts as paid" | Martin, through Ross | before applying the import |
+| Hold a test card at the turnstile: blocked must not open, unblocked must open, and a fingerprint must still work afterwards | Ross or Martin, at the turnstile | the one-card test in ANVIZ.md |
+| The database key for the release build (`SPARTA_DB_KEY`), passed only as an environment variable | Ross | final build only |
+| Confirm the dry-run report of the import before it is applied | Ross and Martin | before writing real data |
+
+Do not ask for the key or the scout's secrets early: they are needed only for the steps named above.
+
+### Bringing the work back
+
+You cannot push to Ross's repository without his GitHub login. At the end, either Ross signs in to GitHub on this machine and you push a branch, or he copies the project folder to a USB stick. Real client data in `run/` must stay out of git in both cases. If the folder is copied, tell Ross that `run/` holds real client data and must not be shared.
+
 ## What blocks going live
 
 Three unknowns, all of them to be resolved on site.

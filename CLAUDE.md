@@ -1,6 +1,6 @@
 # Working rules for Claude Code in this repository
 
-Start with `docs/HANDOFF.md`: it says what is done, what is not, and what to do next. `docs/SPEC.md` is the current specification. `docs/ANVIZ.md` must be read before anything touches the real terminal.
+Start with `docs/HANDOFF.md`: it says what is done, what is not, and what to do next. If you have just been set up on a new computer at the gym, follow its section "Starting on a new computer at the gym" first: what to install yourself and what to ask the people for. `docs/SPEC.md` is the current specification. `docs/ANVIZ.md` must be read before anything touches the real terminal.
 
 ## People
 
