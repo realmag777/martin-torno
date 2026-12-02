@@ -67,9 +67,32 @@ Ask for each of these when you get to it, in plain words, one at a time:
 
 Do not ask for the key or the scout's secrets early: they are needed only for the steps named above.
 
-### Bringing the work back
+### How the project gets here
 
-You cannot push to Ross's repository without his GitHub login. At the end, either Ross signs in to GitHub on this machine and you push a branch, or he copies the project folder to a USB stick. Real client data in `run/` must stay out of git in both cases. If the folder is copied, tell Ross that `run/` holds real client data and must not be shared.
+Any way works: `git clone https://github.com/realmag777/martin-torno` (the repository is public, so no login is needed) or a zip that Ross hands over. If you got a zip without `.git`, run `git init` and commit the files unchanged as a **baseline** commit before touching anything. The way back depends on that baseline.
+
+### Bringing the work back: a hand-back zip, no logins here
+
+**Do not sign in to GitHub or any other account on this computer, and do not push.** The work travels back on a USB stick. Ross's own Claude Code reads it at home, merges it and publishes it.
+
+Work in commits on a branch (for example `onsite-<date>`) as usual. When Ross says the session is over, or when he asks for it, build `handback/martin-torno-handback-<yyyy-mm-dd>.zip` with:
+
+| Item | What |
+|---|---|
+| `changes.bundle` | `git bundle create changes.bundle <start>..<branch>`, where `<start>` is the commit you cloned, or your baseline commit if you started from a zip. It carries every commit exactly, but it opens only in a repository that has `<start>`. |
+| `patches/` | `git format-patch -o patches <start>..<branch>`: the same commits as plain patch files. They are needed when you started from a zip, because the baseline commit exists only on this machine. Always include them. |
+| `HANDBACK.md` | The report, in English: the start commit (`git rev-parse <start>`) and its tree (`git rev-parse <start>^{tree}`), whether you started from a clone or a zip, the branch name, how to apply the changes, what was done, what was verified and how, what was **not** verified, the decisions Martin or Ross made on site, open questions, and what to do next. |
+| `facts/` | On-site findings that are neither code nor personal data: the Windows version and bitness of the old computer, the terminal model, firmware, IP, port and device number, the old database format with table and field names, and whether CrossChex is still needed. Remove member names and card numbers from anything you put here; `gate-report.txt` lists the people on the terminal, so summarise it instead of copying it. |
+| `private/` | **Only if Ross asks for it**: real data he needs at home, such as a copy of the old program data or a database built by the import. Put a `README.txt` in it that says "real client data: never commit, never share, delete after use". |
+
+Before zipping, check the bundle with `git bundle verify changes.bundle`. Make sure nothing outside `private/` contains real data (names, NIF, phones, cards) or secrets (the database key, the scout's keys). Tell Ross the zip's path and size, and what is in `private/` if it exists.
+
+Instructions for Ross's Claude Code at home (repeat them in `HANDBACK.md`):
+
+1. Copy the zip into `run/handback/` of the repository (git ignores `run/`) and unpack it there.
+2. If the start commit is in the local history (the work started from a clone): `git fetch run/handback/<unpacked>/changes.bundle <branch>:<branch>`. If the work started from a zip, the bundle will not open (`lacks prerequisite commits`). In that case, find the repository commit with the same tree as the baseline (`git log --format="%H %T"`; `HANDBACK.md` gives the baseline tree id, from `git rev-parse <start>^{tree}`), create the branch there, and apply `git am run/handback/<unpacked>/patches/*.patch`. If no tree matches exactly, use the commit Ross zipped and `git am -3`.
+3. `cargo test`, read `HANDBACK.md`, merge into `main` with `--no-ff`, and push only when Ross says so.
+4. `private/` goes only to `run/import/` and never into git. `facts/` can go into `docs/` if it is useful.
 
 ## What blocks going live
 

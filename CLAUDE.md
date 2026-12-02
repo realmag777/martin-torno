@@ -14,6 +14,7 @@ Start with `docs/HANDOFF.md`: it says what is done, what is not, and what to do 
 - Never send commands that change the real terminal before the one-card test in ANVIZ.md has passed. Keep `gate.dry_run=true` until then.
 - Never import real data without first showing Ross (and through him, Martin) a dry-run report.
 - Never push, publish or deploy without Ross asking for it.
+- On the gym's computer, never sign in to GitHub or any other account. The work goes back as a hand-back zip on a USB stick (`docs/HANDOFF.md`, "Bringing the work back").
 
 ## How to work
 
