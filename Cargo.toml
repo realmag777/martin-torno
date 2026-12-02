@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/sparta-core", "crates/sparta", "crates/sparta-activate"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# Dependencies (SQLCipher, OpenSSL, image codecs) are built optimized even in
+# debug builds: they never change and unoptimized crypto is painfully slow.
+[profile.dev.package."*"]
+opt-level = 2

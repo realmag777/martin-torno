@@ -1,0 +1,40 @@
+{
+  "activation_code": "",
+  "port": 8777,
+  "autostart": true,
+  "open_browser_on_start": true,
+  "gym_name": "Sparta Gym",
+  "logo_path": "assets/logo.svg",
+  "currency": "EUR",
+  "billing": {
+    "grace_days": 5,
+    "lookback_months": 0,
+    "auto_block": false
+  },
+  "backup": {
+    "dirs": [],
+    "hour": 3,
+    "keep_daily": 30,
+    "keep_monthly": 12,
+    "password": ""
+  },
+  "gate": {
+    "enabled": false,
+    "dry_run": true,
+    "driver": "anviz_tcp",
+    "ip": "192.168.1.218",
+    "port": 5010,
+    "device_id": 1,
+    "comm_password": "",
+    "timeout_ms": 3000,
+    "sync_interval_min": 10
+  },
+  "intake": {
+    "lan_upload_enabled": false,
+    "lan_port": 8778,
+    "lan_bind": "0.0.0.0"
+  },
+  "mcp": {
+    "enabled": false
+  }
+}

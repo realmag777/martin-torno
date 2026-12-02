@@ -1,0 +1,4 @@
+# Link the C runtime statically: the exe must start on a clean Windows 10
+# that has no Visual C++ redistributable installed.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{gym_name}}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, Arial, sans-serif; background: #f2f2f7; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
+  header { padding: 22px 20px 4px; font-weight: 700; font-size: 30px; letter-spacing: -.5px; max-width: 520px; margin: 0 auto; }
+  main { padding: 10px 16px 24px; max-width: 520px; margin: 0 auto; }
+  p { margin: 0 4px 16px; color: #48484d; }
+  .step { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .step h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+  .pick { display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px; background: #007aff; color: #fff; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
+  .pick:active { opacity: .75; }
+  .pick.done { background: #34c759; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .state { margin-top: 10px; min-height: 24px; color: #6e6e73; font-size: 15px; }
+  .state.ok { color: #1a7f37; font-weight: 600; }
+  .state.bad { color: #c9251c; font-weight: 600; }
+  img.preview { display: block; max-width: 100%; max-height: 220px; margin-top: 10px; border-radius: 12px; }
+  .finish { display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px; background: #1c1c1e; color: #fff; font: inherit; font-weight: 600; }
+  .finish:active { opacity: .75; }
+  .finish:disabled { background: rgba(118,118,128,.16); color: #a1a1a6; }
+  .thanks { text-align: center; padding: 60px 10px; font-size: 22px; font-weight: 700; color: #1a7f37; }
+</style>
+</head>
+<body>
+<header>{{gym_name}}</header>
+<main id="main" data-sending="{{alta.sending}}" data-sent="{{alta.sent}}" data-failed="{{alta.failed}}" data-thanks="{{alta.thanks}}">
+  <p>{{alta.intro}}</p>
+  <div class="step">
+    <h2>1. {{alta.photo_title}}</h2>
+    <label class="pick" id="pickPhoto">{{alta.photo_button}}<input type="file" id="filePhoto" accept="image/*" capture="user"></label>
+    <div class="state" id="statePhoto"></div>
+  </div>
+  <div class="step">
+    <h2>2. {{alta.form_title}}</h2>
+    <label class="pick" id="pickForm">{{alta.form_button}}<input type="file" id="fileForm" accept="image/*" capture="environment"></label>
+    <div class="state" id="stateForm"></div>
+  </div>
+  <button class="finish" id="finish" type="button" disabled>{{alta.finish}}</button>
+</main>
+<script>
+'use strict';
+(function () {
+  var token = new URLSearchParams(location.search).get('t') || '';
+  // Texts come from data attributes, so they are never part of the script.
+  var texts = document.getElementById('main').dataset;
+  var sent = { photo: false, form: false };
+
+  function wire(kind, inputId, stateId, pickId) {
+    var input = document.getElementById(inputId);
+    var state = document.getElementById(stateId);
+    var pick = document.getElementById(pickId);
+    input.addEventListener('change', function () {
+      var file = input.files[0];
+      if (!file) return;
+      state.className = 'state';
+      state.textContent = texts.sending;
+      fetch('/alta/upload?kind=' + kind + '&t=' + encodeURIComponent(token), {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          if (!response.ok) throw new Error(data.error || texts.failed);
+          sent[kind] = true;
+          pick.classList.add('done');
+          state.className = 'state ok';
+          state.textContent = texts.sent;
+          var old = state.parentNode.querySelector('img.preview');
+          if (old) old.remove();
+          var img = document.createElement('img');
+          img.className = 'preview';
+          img.src = URL.createObjectURL(file);
+          state.parentNode.appendChild(img);
+          document.getElementById('finish').disabled = !(sent.photo || sent.form);
+        });
+      }).catch(function (err) {
+        state.className = 'state bad';
+        state.textContent = err.message || texts.failed;
+      });
+      input.value = '';
+    });
+  }
+  wire('photo', 'filePhoto', 'statePhoto', 'pickPhoto');
+  wire('form', 'fileForm', 'stateForm', 'pickForm');
+
+  document.getElementById('finish').addEventListener('click', function () {
+    fetch('/alta/finish?t=' + encodeURIComponent(token), { method: 'POST' }).finally(function () {
+      var main = document.getElementById('main');
+      main.textContent = '';
+      var done = document.createElement('div');
+      done.className = 'thanks';
+      done.textContent = texts.thanks;
+      main.appendChild(done);
+    });
+  });
+})();
+</script>
+</body>
+</html>

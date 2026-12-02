@@ -1,0 +1,53 @@
+Sparta Gym - installation on the gym computer
+=============================================
+
+1. Copy the SpartaGym folder to the computer, for example to C:\SpartaGym.
+   The folder must be writable: data, photos, docs and logs will appear
+   next to the program.
+
+2. Run sparta-activate.exe on THIS computer. It prints a code like
+   XXXX-XXXX-XXXX-XXXX.
+
+3. Open settings.json in Notepad and put the code into "activation_code".
+   Change there if needed:
+     "backup" -> "dirs"   folders for backups, e.g. ["E:\\SpartaBackup"]
+                          (backslashes are written twice).
+                          Easier: choose the folder in the program,
+                          Ajustes -> Copias de seguridad -> Anadir carpeta
+     "gate" -> "ip"       the Anviz terminal address from CrossChex settings
+     "autostart"          start together with Windows
+
+4. Run sparta.exe. The browser opens with the program.
+   If an error window appears:
+     0x7A3  no activation code, or it is from another computer
+     0x7B1  data\gym.db is from a build with another database key
+     0x7C1  port in use: change "port" in settings.json
+     0x7C2  error in settings.json (extra comma, a single \ instead of two)
+   The detailed cause is in logs\sparta.log.
+
+5. Delete sparta-activate.exe from the gym computer after installation:
+   only the installer needs it.
+
+Anviz terminal
+--------------
+First a connection check that changes nothing on the terminal:
+    sparta.exe --gate-test
+The result is in logs\gate-report.txt. Until one test card has been
+checked, keep "gate": "enabled": false or "dry_run": true.
+Close CrossChex while Sparta Gym talks to the terminal.
+
+Language and logo
+-----------------
+Interface language (Spanish or English): Ajustes -> General.
+Logo in the header: the file assets\logo.svg. Replace it with your own and
+reload the page. Another path can be set in settings.json, "logo_path".
+
+Moving to another computer
+--------------------------
+Copy the whole folder and get a new activation code (steps 2-3).
+
+Updating the program
+--------------------
+Replace sparta.exe with the new one. The new version must be built with
+the same database key, otherwise it cannot open the existing database and
+backups.

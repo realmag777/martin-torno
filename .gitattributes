@@ -1,0 +1,5 @@
+# Keep LF line endings in the working tree on every machine.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary

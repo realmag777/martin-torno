@@ -1,0 +1,25 @@
+target/
+/dist/
+/out/
+/run/
+# Runtime folders and files; real client data never goes into the repository.
+data/
+photos/
+docs/
+logs/
+backups/
+settings.json
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.zip
+# The database key must never reach the repository.
+.env
+*.key
+
+# Scout: generated secrets (token, key) never go to git
+scout/src/Secrets.cs
+scout/server/.env
+scout/server/inbox/
+scout/server/state.json

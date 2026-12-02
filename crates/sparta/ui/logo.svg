@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sparta Gym">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9343d"/>
+      <stop offset="1" stop-color="#96131d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- crest of the helmet -->
+  <path fill="#fff" d="M49.500 18.500C45 10.500 37 6.500 28.500 7 17 7.700 9 17.500 9 30c0 6.500 1.200 12 3.800 17.500l5.200-2.300c-2-4.600-2.900-9.600-2.900-14.800 0-9.500 5.300-16.300 13.900-16.900 6.600-.4 12 2.500 15.200 8.300z"/>
+  <!-- helmet: dome, eye slit, nose guard, cheek guard, neck guard -->
+  <path fill="#fff" d="M46 31c-.5-7-5.500-12.500-13-12.500-7.800 0-13 5.700-13 13 0 5.800 1.200 10.300-.8 14.800L15 53h12c3 0 5.200-1.500 6.300-3.800L41.500 56c1.600-5.300.4-10.700-2.800-14.800L29 36.500l14.300-2 1.200 11h3.200z"/>
+</svg>
