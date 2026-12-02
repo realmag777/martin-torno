@@ -3,3 +3,4 @@
 *.ico binary
 *.png binary
 *.jpg binary
+demo/*.csv -text

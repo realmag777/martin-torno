@@ -13,7 +13,7 @@ Sparta Gym - installation on the gym computer
      "backup" -> "dirs"   folders for backups, e.g. ["E:\\SpartaBackup"]
                           (backslashes are written twice).
                           Easier: choose the folder in the program,
-                          Ajustes -> Copias de seguridad -> Anadir carpeta
+                          Ajustes -> Copias de seguridad -> Añadir carpeta
      "gate" -> "ip"       the Anviz terminal address from CrossChex settings
      "autostart"          start together with Windows
 

@@ -6,6 +6,8 @@ target/
 data/
 photos/
 docs/
+# ...but not the documentation folder at the repository root
+!/docs/
 logs/
 backups/
 settings.json
