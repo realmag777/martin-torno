@@ -11,7 +11,7 @@ If you are on site with a laptop, you do not need the scout: copy the old progra
 - **Where the data lives:** installed programs, ODBC and BDE (Paradox) settings, serial ports, USB devices, top-level folders of the fixed drives, and the file names (only names) on desktops.
 - **Data files** from folders named like GymGest / Fitness Line / Anviz / CrossChex / Borland Shared: databases, indexes, settings. It also follows paths found in ODBC/BDE settings and looks in each profile's VirtualStore. Executables and photos are not copied. Limits: 600 MB per file, 1.8 GB in all.
 
-It receives only a round number from the receiver. **It never receives or runs commands.** It stops by itself after 14 days, and the tray menu has "Salir".
+It receives only a round number from the receiver. **It never receives or runs commands.** The receiver's owner side (list, download, ask for another round) needs a separate owner token that is never put into the scout. It stops by itself after 14 days, and the tray menu has "Salir".
 
 ## Security
 
@@ -25,7 +25,10 @@ The archive is sealed on the gym computer: RSA-2048 (OAEP) wraps random AES-256-
 | `build.ps1` | builds `out/Scout/SpartaScout.exe` (.NET 4: Windows 8–11) and `SpartaScout-Win7.exe` (.NET 3.5: XP–7) |
 | `server/` | the receiver: plain Node.js, no dependencies, runs under pm2 |
 | `tools/keygen.js` | creates the RSA pair under `run/scout/` (once) |
-| `tools/pull.js` | fetches uploads over SSH, verifies the HMAC, decrypts, unpacks into `run/import/scout/<machine>/` |
+| `tools/kit.js` | moves the secrets to a new computer with an 8-digit code instead of a file (`publish` at home, `get` on the new computer) |
+| `tools/mail.js` | mailbox between the home and gym Claude Code sessions: `send`, `read`, `watch`, `status` (see `MARTIN.md`) |
+| `tools/common.js`, `tools/sealbox.js` | shared config/HTTP helpers and the seal/open crypto (same format as the scout) |
+| `tools/pull.js` | fetches uploads (over HTTP with the owner token, or over SSH on the server owner's own computer), verifies the HMAC, decrypts, unpacks into `run/import/scout/<machine>/` |
 
 ## Setup
 
@@ -35,12 +38,15 @@ The archive is sealed on the gym computer: RSA-2048 (OAEP) wraps random AES-256-
    PORT=9020
    HOST=0.0.0.0
    UPLOAD_TOKEN=<random, 32+ chars>
+   OWNER_TOKEN=<another random, 32+ chars>
    ```
 
    Then run `pm2 start ecosystem.config.js && pm2 save` and open the port in the firewall.
 2. On the development computer, create `run/scout/`:
    - `upload-token.txt` — the same token;
-   - `config.json` — `{ "server": "http://<server>:9020", "sshHost": "root@<server>", "sshKey": "<path to SSH key>", "remoteDir": "/opt/sparta-scout" }`.
+   - `config.json` — `{ "server": "http://<server>:9020", "ownerToken": "<OWNER_TOKEN>" }`. On the server owner's computer `sshHost`, `sshKey` and `remoteDir` may be used instead of `ownerToken`.
+
+   On another computer (for example a laptop at the gym) all of `run/scout/` comes from `SECRETS-martin-torno.md`, which Ross brings on a USB stick; see `MARTIN.md`.
 3. Run `node scout/tools/keygen.js` once. It never overwrites an existing private key.
 4. Build: `powershell -ExecutionPolicy Bypass -File scout\build.ps1`. This generates `scout/src/Secrets.cs`, which is ignored by git.
 
@@ -57,7 +63,7 @@ node scout/tools/pull.js            # fetch, verify, decrypt, unpack
 node scout/tools/pull.js --again    # ask the scout for one more collection
 ```
 
-The scout sees a raised round within about 3 minutes. Load the SSH key into ssh-agent first.
+The scout sees a raised round within about 3 minutes. With `ownerToken` in `config.json` no login is needed; in SSH mode load the SSH key into ssh-agent first.
 
 When the migration is over: `pm2 delete sparta-scout && pm2 save`, and close the port.
 

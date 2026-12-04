@@ -62,6 +62,7 @@ Ask for each of these when you get to it, in plain words, one at a time:
 | Read the terminal's IP, port and device number from CrossChex settings, then **close CrossChex** | Ross or Martin | before `--gate-test` |
 | Decide what to do with old unpaid months when importing, e.g. "everything before the switch-over month counts as paid" | Martin, through Ross | before applying the import |
 | Hold a test card at the turnstile: blocked must not open, unblocked must open, and a fingerprint must still work afterwards | Ross or Martin, at the turnstile | the one-card test in ANVIZ.md |
+| The exchange-service address and the 8-digit kit code (`node scout/tools/kit.js get <server> <code>`), or `SECRETS-martin-torno.md` from the USB stick | Ross | before using the scout tools or the mailbox (`MARTIN.md`) |
 | The database key for the release build (`SPARTA_DB_KEY`), passed only as an environment variable | Ross | final build only |
 | Confirm the dry-run report of the import before it is applied | Ross and Martin | before writing real data |
 
@@ -73,7 +74,7 @@ Any way works: `git clone https://github.com/realmag777/martin-torno` (the repos
 
 ### Bringing the work back: a hand-back zip, no logins here
 
-**Do not sign in to GitHub or any other account on this computer, and do not push.** The work travels back on a USB stick. Ross's own Claude Code reads it at home, merges it and publishes it.
+**Do not sign in to GitHub or any other account on this computer, and do not push.** The work travels back on a USB stick, or through the mailbox if it is set up (`MARTIN.md`): `node scout/tools/mail.js send <zip>`. Ross's own Claude Code reads it at home, merges it and publishes it, then you `git pull`.
 
 Work in commits on a branch (for example `onsite-<date>`) as usual. When Ross says the session is over, or when he asks for it, build `handback/martin-torno-handback-<yyyy-mm-dd>.zip` with:
 
@@ -149,7 +150,7 @@ The way the program disables a user (moving it to **access group 0**, "normal cl
 
 `scout/` holds a small read-only tray program for the gym PC. It collects the Windows facts, a network and terminal probe, and copies of the old programs' data files. It seals them with RSA + AES and uploads them to a receiver (`scout/server`, plain Node.js under pm2), and repeats the same collection when asked. It never runs anything it is sent. Use it when nobody can be on site. If you are on site with a laptop, copying the folders by hand is simpler. See [../scout/README.md](../scout/README.md).
 
-Status: built and tested end to end with fake data; not yet run on the gym PC. The receiver runs on the owner's server. Its address, upload token and the decryption key are **not** in this repository; ask the owner.
+Status: built and tested end to end with fake data; not yet run on the gym PC. The receiver (exchange service) runs on Ross's server. Its address, tokens and the decryption key are **not** in this repository: they come in `SECRETS-martin-torno.md` (see `MARTIN.md`).
 
 ## Decisions already made (do not revisit without the owner)
 

@@ -12,7 +12,7 @@ The program is feature-complete and tested on demo data. **It has not met the re
 - the old GymGest data has not been imported, because its file format is still unknown;
 - the gym computer's Windows version is unknown, and the current build needs Windows 10/11 x64.
 
-**If you are continuing this work, read [docs/HANDOFF.md](docs/HANDOFF.md) first.** For Claude Code on a fresh computer, it lists what to install yourself and what to ask the people for.
+**If you are continuing this work, read [MARTIN.md](MARTIN.md) for the real-world situation, then [docs/HANDOFF.md](docs/HANDOFF.md).** For Claude Code on a fresh computer, it lists what to install yourself and what to ask the people for.
 
 ## Documents
 

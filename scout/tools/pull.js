@@ -10,9 +10,14 @@
 // Sealed copies are kept in run/scout/inbox/. Everything stays under run/,
 // which git ignores: these are real client data.
 //
-// Where the receiver is comes from run/scout/config.json (not in git):
+// Where the receiver is comes from run/scout/config.json (not in git).
+// Two ways in, the first one wins:
+//   { "server": "http://<server>:9020", "ownerToken": "<OWNER_TOKEN>" }
+//       plain HTTP to the receiver's owner endpoints; no server login at all.
+//       This is what a machine other than the server owner's should use.
 //   { "sshHost": "root@<server>", "sshKey": "<path to the SSH private key>",
-//     "remoteDir": "/opt/sparta-scout", "server": "http://<server>:9020" }
+//     "remoteDir": "/opt/sparta-scout" }
+//       SSH to the server (the owner's own computer only).
 'use strict';
 
 const crypto = require('crypto');
@@ -30,14 +35,49 @@ const HOST = CONFIG.sshHost;
 const REMOTE_DIR = CONFIG.remoteDir || '/opt/sparta-scout';
 const REMOTE = REMOTE_DIR + '/inbox';
 const SSH_KEY = CONFIG.sshKey;
+const SERVER = (CONFIG.server || '').replace(/\/+$/, '');
+const OWNER_TOKEN = CONFIG.ownerToken || '';
+const USE_HTTP = Boolean(SERVER && OWNER_TOKEN);
 const OSSH = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'OpenSSH');
 const SSH_OPTS = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15'].concat(SSH_KEY ? ['-i', SSH_KEY] : []);
 
 function needHost() {
     if (!HOST) {
-        console.error('Missing run/scout/config.json with sshHost (and sshKey): see the comment at the top.');
+        console.error('Missing run/scout/config.json with server + ownerToken (or sshHost): see the comment at the top.');
         process.exit(2);
     }
+}
+
+async function owner(pathAndQuery, method) {
+    let res;
+    try {
+        res = await fetch(SERVER + pathAndQuery, { method: method || 'GET', headers: { 'x-owner-token': OWNER_TOKEN } });
+    } catch (e) {
+        console.error('Cannot reach ' + SERVER + ': ' + e.message);
+        process.exit(2);
+    }
+    if (res.status === 403) {
+        console.error('The receiver refused the owner token (run/scout/config.json, ownerToken).');
+        process.exit(2);
+    }
+    if (!res.ok) throw new Error(pathAndQuery + ': HTTP ' + res.status);
+    return res;
+}
+
+async function fetchHttp() {
+    const list = await (await owner('/scout/files')).json();
+    let fetched = 0;
+    for (const { path: rel, bytes } of list) {
+        const local = path.join(INBOX, ...rel.split('/'));
+        if (fs.existsSync(local) && fs.statSync(local).size === bytes) continue;
+        fs.mkdirSync(path.dirname(local), { recursive: true });
+        const body = Buffer.from(await (await owner('/scout/file?path=' + encodeURIComponent(rel))).arrayBuffer());
+        if (body.length !== bytes) throw new Error(rel + ': got ' + body.length + ' of ' + bytes + ' bytes');
+        fs.writeFileSync(local, body);
+        fetched++;
+        console.log('fetched ' + rel + ' (' + bytes + ' bytes)');
+    }
+    return fetched;
 }
 
 function fetchRemote() {
@@ -119,6 +159,11 @@ function unzip(zipPath, dir) {
 }
 
 (async () => {
+    if (process.argv.includes('--again') && USE_HTTP) {
+        const { round } = await (await owner('/scout/again', 'POST')).json();
+        console.log('round ' + round + ': the scout will collect again within ~3 minutes, then run pull.js');
+        return;
+    }
     if (process.argv.includes('--again')) {
         needHost();
         // The scout sees the round grow within a few minutes and repeats its collection.
@@ -129,7 +174,9 @@ function unzip(zipPath, dir) {
     const localDir = process.argv.indexOf('--local') >= 0 ? process.argv[process.argv.indexOf('--local') + 1] : null;
     const privateKey = fs.readFileSync(KEY, 'utf8');
     const source = localDir || INBOX;
-    if (!localDir) fetchRemote();
+    if (!localDir) {
+        if (USE_HTTP) await fetchHttp(); else fetchRemote();
+    }
 
     const files = [];
     const walk = (d) => {

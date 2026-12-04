@@ -39,6 +39,10 @@ Why this method:
 
 The gym uses **cards only**. A member's `rfid_card` is looked up in `device_users` (the terminal's user list, refreshed with "Leer usuarios del torno" and on every sync). The matching reader user becomes `members.device_user_id`. A card the terminal learns later is linked on the next sync (`link_by_card`). A member without a card has no link, and the program cannot block them.
 
+## If the terminal is not on the network
+
+The driver uses TCP only. If CrossChex reaches the terminal through RS485, RS232 or USB, there are three options, best first: enable the terminal's Ethernet port in its menu; add a serial-to-Ethernet converter; or add a serial transport to the driver. The TC_B frames are the same on a serial line, but `sparta.exe` would then have to run on the PC the cable is plugged into. See `MARTIN.md`.
+
 ## Checklist for the first contact with a real terminal
 
 **Nothing here has been verified on hardware.** The simulator only shows that the driver, the sync worker and the document agree with each other.
